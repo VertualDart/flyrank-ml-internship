@@ -1,0 +1,21 @@
+{
+  "assignment": "ML-07",
+  "total_rows": 30000,
+  "review_refresh_count": 6575,
+  "monitor_count": 23425,
+  "review_refresh_percentage": 21.92,
+  "scoring_inputs": [
+    "days_since_last_update",
+    "impressions_90d"
+  ],
+  "reason_code": "STALE_VISIBLE",
+  "action_labels": [
+    "REVIEW_REFRESH",
+    "MONITOR"
+  ],
+  "signal_verdicts": {
+    "staleness": "MIXED",
+    "search_volume": "CONFIRMED"
+  },
+  "leakage_check": "PASSED"
+}
