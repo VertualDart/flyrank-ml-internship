@@ -1,0 +1,29 @@
+{
+    "project": "Google Search Ranking and Discoverability Capstone",
+    "lane": "Refresh / Content Opportunity Scoring",
+    "warehouse": "FlyRank pseudonymized warehouse",
+    "release": "v20260703",
+    "source_table": "fact_content_daily_performance",
+    "feature_window": "2026-03",
+    "outcome_window": "2026-04",
+    "decision_cutoff": "2026-03-31",
+    "feature_columns": [
+        "impressions_mar",
+        "clicks_mar",
+        "ctr_mar",
+        "avg_position_mar",
+        "gsc_observed_days_mar"
+    ],
+    "target": "declining_clicks_despite_demand",
+    "model": "RandomForestClassifier",
+    "random_state": 42,
+    "validation": "GroupShuffleSplit by client_hash_id",
+    "training_records": 22779,
+    "test_records": 14513,
+    "eligible_records": 37292,
+    "eligible_clients": 34,
+    "target_prevalence": 0.23828166899066824,
+    "recommendations_exported": 100,
+    "baseline": "Visibility percentile multiplied by inverse CTR percentile",
+    "note": "Evaluation metrics and ranked recommendations use held-out clients. The model is trained exclusively on the training clients."
+}
