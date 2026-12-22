@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="A decision-support study ranking content pages for editorial review using pseudonymized search-performance data.">
+    <title>Prioritizing Content for Editorial Review | Search Intelligence Capstone</title>
+    <style>
+        :root {
+            --bg: #f5f6f8;
+            --paper: #fff;
+            --ink: #17202c;
+            --muted: #596579;
+            --line: #e2e6ec;
+            --accent: #315caa;
+            --accent2: #19816b;
+            --soft: #edf2fb;
+            --max: 1050px
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none
+        }
+
+        a:hover {
+            text-decoration: underline
+        }
+
+        header {
+            background: #111c2c;
+            color: #fff;
+            padding: 54px 22px 46px
+        }
+
+        .hero,
+        .wrap {
+            max-width: var(--max);
+            margin: auto
+        }
+
+        .kicker {
+            text-transform: uppercase;
+            letter-spacing: .13em;
+            font-size: .76rem;
+            font-weight: 700;
+            color: #a9c3f4
+        }
+
+        h1 {
+            font-size: clamp(2.15rem, 5vw, 3.8rem);
+            line-height: 1.08;
+            letter-spacing: -.04em;
+            max-width: 850px;
+            margin: 15px 0
+        }
+
+        .subtitle {
+            color: #d0d8e5;
+            max-width: 760px;
+            font-size: 1.1rem
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 26px
+        }
+
+        .pill {
+            border: 1px solid #536176;
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: .82rem;
+            color: #e4eaf2
+        }
+
+        nav {
+            background: #fff;
+            border-bottom: 1px solid var(--line);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            overflow: auto
+        }
+
+        nav .wrap {
+            display: flex;
+            gap: 20px;
+            padding: 12px 22px;
+            white-space: nowrap;
+            font-size: .87rem
+        }
+
+        nav a {
+            color: #35445a
+        }
+
+        main {
+            padding: 34px 22px 70px
+        }
+
+        .paper {
+            max-width: var(--max);
+            margin: auto
+        }
+
+        section {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 0 0 20px;
+            box-shadow: 0 5px 18px rgba(18, 32, 54, .035)
+        }
+
+        h2 {
+            font-size: 1.45rem;
+            letter-spacing: -.02em;
+            margin: 0 0 14px
+        }
+
+        h3 {
+            font-size: 1.04rem;
+            margin: 22px 0 8px
+        }
+
+        p {
+            margin: 10px 0;
+            color: #303b4b
+        }
+
+        .muted,
+        .note {
+            color: var(--muted)
+        }
+
+        .eyebrow {
+            font-size: .75rem;
+            font-weight: 750;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 8px
+        }
+
+        .abstract {
+            font-size: 1.08rem;
+            line-height: 1.8
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 22px
+        }
+
+        .stat {
+            background: #f5f7fa;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px
+        }
+
+        .stat b {
+            display: block;
+            font-size: 1.65rem;
+            letter-spacing: -.04em
+        }
+
+        .stat span {
+            font-size: .82rem;
+            color: var(--muted)
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: .93rem
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        th {
+            background: #f5f7fa;
+            font-weight: 700
+        }
+
+        td.num,
+        th.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums
+        }
+
+        .chart {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 18px;
+            margin: 16px 0;
+            background: #fff
+        }
+
+        .barrow {
+            display: grid;
+            grid-template-columns: 150px 1fr 55px;
+            gap: 12px;
+            align-items: center;
+            margin: 13px 0;
+            font-size: .9rem
+        }
+
+        .track {
+            height: 12px;
+            background: #edf0f4;
+            border-radius: 20px;
+            overflow: hidden
+        }
+
+        .fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 20px
+        }
+
+        .fill.green {
+            background: var(--accent2)
+        }
+
+        .callout {
+            border-left: 4px solid var(--accent);
+            background: var(--soft);
+            padding: 14px 17px;
+            border-radius: 0 10px 10px 0;
+            margin: 18px 0;
+            color: #26364e
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px
+        }
+
+        .small {
+            font-size: .88rem
+        }
+
+        .tag {
+            display: inline-block;
+            background: #edf2fb;
+            color: #31518a;
+            border-radius: 6px;
+            padding: 2px 7px;
+            font-size: .78rem;
+            font-weight: 700
+        }
+
+        ol,
+        ul {
+            padding-left: 22px
+        }
+
+        li {
+            margin: 7px 0
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: .85rem;
+            padding: 10px 22px 40px
+        }
+
+        @media(max-width:720px) {
+            section {
+                padding: 22px 18px
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .grid2 {
+                grid-template-columns: 1fr
+            }
+
+            .barrow {
+                grid-template-columns: 115px 1fr 45px;
+                gap: 8px;
+                font-size: .82rem
+            }
+
+            nav .wrap {
+                gap: 14px
+            }
+        }
+
+        @media print {
+            nav {
+                display: none
+            }
+
+            body {
+                background: #fff
+            }
+
+            section {
+                break-inside: avoid;
+                box-shadow: none
+            }
+
+            header {
+                padding: 30px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="hero">
+            <div class="kicker">Machine Learning · Search Intelligence Capstone</div>
+            <h1>Prioritizing Content for Editorial Review</h1>
+            <p class="subtitle">A client-grouped evaluation of a Random Forest ranking approach against a transparent
+                rule-based baseline using pseudonymized search-performance data.</p>
+            <div class="meta"><span class="pill">Refresh / Content Opportunity Scoring</span><span class="pill">FlyRank
+                    ML Internship</span><span class="pill">March–April 2026 data windows</span></div>
+        </div>
+    </header>
+    <nav>
+        <div class="wrap">
+            <a href="#abstract">Abstract</a><a href="#introduction">Problem</a><a href="#data">Data</a><a
+                href="#method">Methodology</a><a href="#results">Results</a><a href="#limitations">Limitations</a><a
+                href="#recommendations">Recommendations</a><a href="#reproducibility">Reproducibility</a><a
+                href="#credit">Credit</a>
+        </div>
+    </nav>
+    <main>
+        <div class="paper">
+            <section id="abstract">
+                <div class="eyebrow">Abstract</div>
+                <h2>Summary</h2>
+                <p class="abstract">This study asks whether page-level search-performance signals can help rank content
+                    pages for editorial review. It aggregates March 2026 search data into five page-level features,
+                    defines a proxy outcome from April performance, and compares a Random Forest classifier with a
+                    visibility-and-CTR rule-based baseline using clients held out from model training. On 14,513
+                    held-out records from seven clients, the Random Forest achieved Precision@20 of 0.65, compared with
+                    0.30 for the baseline, while ROC-AUC was 0.5501 and average precision was 0.2727. The results
+                    indicate that the model concentrated pages matching the operational decline proxy more effectively
+                    near the top of this evaluation ranking, but its overall discrimination was modest; the output
+                    should support human review rather than automate editorial decisions.</p>
+                <div class="stats">
+                    <div class="stat"><b>37,292</b><span>Eligible page-client records</span></div>
+                    <div class="stat"><b>34</b><span>Distinct clients represented</span></div>
+                    <div class="stat"><b>14,513</b><span>Held-out evaluation records</span></div>
+                    <div class="stat"><b>0.65</b><span>Random Forest Precision@20</span></div>
+                </div>
+            </section>
+
+            <section id="introduction">
+                <div class="eyebrow">01 · Introduction</div>
+                <h2>Problem statement</h2>
+                <p>Editorial teams have limited time and cannot review every content page at once. A practical workflow
+                    needs to identify pages that merit attention first, using observable evidence rather than opaque or
+                    unsupported claims about search-engine behavior.</p>
+                <p>The research question is: <strong>Can page-level search performance and content freshness signals be
+                        used to identify and rank content pages that deserve editorial review first?</strong></p>
+                <div class="callout"><strong>Decision supported:</strong> prioritize a human editorial review queue. The
+                    system does not decide whether a page should be rewritten, removed, or published, and it does not
+                    model or prove Google's ranking algorithm.</div>
+                <p class="muted small">This implementation operationalizes the question using search-performance
+                    features. It does not include a content-freshness feature in the model.</p>
+            </section>
+
+            <section id="data">
+                <div class="eyebrow">02 · Data</div>
+                <h2>Source, scope and exclusions</h2>
+                <p>The analysis uses the FlyRank pseudonymized warehouse release
+                    <code>flyRank_pseudonymized_warehouse_release_v20260703</code>, hosted on Hugging Face. The executed
+                    analysis reads the <code>fact_content_daily_performance</code> table. Although the notebook's
+                    initial description mentions <code>dim_content</code>, the implemented query does not join that
+                    table.</p>
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>Element</th>
+                            <th>Implemented scope</th>
+                        </tr>
+                        <tr>
+                            <td>Feature window</td>
+                            <td>March 2026</td>
+                        </tr>
+                        <tr>
+                            <td>Outcome window</td>
+                            <td>April 2026</td>
+                        </tr>
+                        <tr>
+                            <td>Analytical grain</td>
+                            <td>One content page within a client, aggregated by month</td>
+                        </tr>
+                        <tr>
+                            <td>Eligible March records</td>
+                            <td>GSC available; at least 15 observed days, 100 impressions and 3 clicks</td>
+                        </tr>
+                        <tr>
+                            <td>Eligible April outcomes</td>
+                            <td>GSC available; at least 15 observed days</td>
+                        </tr>
+                        <tr>
+                            <td>Join</td>
+                            <td>Inner join on client and content identifiers</td>
+                        </tr>
+                        <tr>
+                            <td>Eligible paired records</td>
+                            <td>37,292 across 34 clients</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>Rows without available Search Console measurements are excluded. The minimum-coverage and volume
+                    filters reduce the influence of very sparse observations. The analysis also excludes
+                    product-generated scores and flags, trend fields, future-period measurements as features, and
+                    identifying client or page information from the public report.</p>
+                <p class="muted small">The June 2026 period described in an early notebook draft is not used in the
+                    executed evaluation. No June holdout result is claimed.</p>
+            </section>
+
+            <section id="method">
+                <div class="eyebrow">03 · Methodology</div>
+                <h2>Features, label and validation</h2>
+                <h3>Five March features</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>impressions_mar</code></td>
+                            <td>Total March impressions</td>
+                        </tr>
+                        <tr>
+                            <td><code>clicks_mar</code></td>
+                            <td>Total March clicks</td>
+                        </tr>
+                        <tr>
+                            <td><code>ctr_mar</code></td>
+                            <td>March clicks divided by March impressions</td>
+                        </tr>
+                        <tr>
+                            <td><code>avg_position_mar</code></td>
+                            <td>Impression-weighted average search position</td>
+                        </tr>
+                        <tr>
+                            <td><code>gsc_observed_days_mar</code></td>
+                            <td>Number of observed March days</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <h3>Operational outcome label</h3>
+                <p>A paired page-client record is labeled positive when April clicks are at most 80% of March clicks
+                    <em>and</em> April impressions are at least 80% of March impressions. This identifies a substantial
+                    click decline without a similarly large fall in impressions. It is an operational proxy for review
+                    priority, not a direct measure of content quality.</p>
+                <h3>Baseline and model</h3>
+                <p>The rule-based baseline multiplies the March impressions percentile by one minus the March CTR
+                    percentile. The machine-learning model is a Random Forest classifier with 300 trees, maximum depth
+                    12, minimum leaf size 10, balanced-subsample class weighting and random state 42. Median imputation
+                    is applied through a pipeline.</p>
+                <h3>Validation design</h3>
+                <p>A single <code>GroupShuffleSplit</code> separates clients: 27 clients (22,779 records) for training
+                    and seven clients (14,513 records) for testing. The train and test client sets do not overlap. Both
+                    approaches are evaluated on the same held-out records. This tests transfer to unseen clients within
+                    this dataset, not generalization to a future time period.</p>
+                <p>Features are calculated from March; the label uses April. The model does not receive April outcome
+                    fields, trend fields, product scores, or direct derivatives of the target as inputs.</p>
+            </section>
+
+            <section id="results">
+                <div class="eyebrow">04 · Results</div>
+                <h2>Random Forest versus rule-based baseline</h2>
+                <p>The held-out set contains 14,513 records and has a positive-label base rate of 0.2347.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th class="num">Rule-based baseline</th>
+                            <th class="num">Random Forest</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>ROC-AUC</td>
+                            <td class="num">0.4286</td>
+                            <td class="num"><strong>0.5501</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Average precision</td>
+                            <td class="num">0.2032</td>
+                            <td class="num"><strong>0.2727</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Precision@20</td>
+                            <td class="num">0.30</td>
+                            <td class="num"><strong>0.65</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Recall@20</td>
+                            <td class="num">0.0018</td>
+                            <td class="num"><strong>0.0038</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Precision@50</td>
+                            <td class="num">0.20</td>
+                            <td class="num"><strong>0.54</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Recall@50</td>
+                            <td class="num">0.0029</td>
+                            <td class="num"><strong>0.0079</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Precision@100</td>
+                            <td class="num">0.13</td>
+                            <td class="num"><strong>0.40</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Recall@100</td>
+                            <td class="num">0.0038</td>
+                            <td class="num"><strong>0.0117</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="chart"><strong>Precision at ranking cutoffs</strong>
+                    <div class="barrow"><span>Baseline · top 20</span>
+                        <div class="track">
+                            <div class="fill" style="width:30%"></div>
+                        </div><b>30%</b>
+                    </div>
+                    <div class="barrow"><span>Model · top 20</span>
+                        <div class="track">
+                            <div class="fill green" style="width:65%"></div>
+                        </div><b>65%</b>
+                    </div>
+                    <div class="barrow"><span>Baseline · top 50</span>
+                        <div class="track">
+                            <div class="fill" style="width:20%"></div>
+                        </div><b>20%</b>
+                    </div>
+                    <div class="barrow"><span>Model · top 50</span>
+                        <div class="track">
+                            <div class="fill green" style="width:54%"></div>
+                        </div><b>54%</b>
+                    </div>
+                    <div class="barrow"><span>Baseline · top 100</span>
+                        <div class="track">
+                            <div class="fill" style="width:13%"></div>
+                        </div><b>13%</b>
+                    </div>
+                    <div class="barrow"><span>Model · top 100</span>
+                        <div class="track">
+                            <div class="fill green" style="width:40%"></div>
+                        </div><b>40%</b>
+                    </div>
+                    <p class="muted small">The bars show precision (share of selected records matching the proxy label),
+                        not the percentage of all positive records recovered.</p>
+                </div>
+                <h3>Random Forest feature importance</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th class="num">Importance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>CTR</td>
+                            <td class="num">0.3176</td>
+                        </tr>
+                        <tr>
+                            <td>Average position</td>
+                            <td class="num">0.2554</td>
+                        </tr>
+                        <tr>
+                            <td>Impressions</td>
+                            <td class="num">0.2292</td>
+                        </tr>
+                        <tr>
+                            <td>Clicks</td>
+                            <td class="num">0.1231</td>
+                        </tr>
+                        <tr>
+                            <td>Observed days</td>
+                            <td class="num">0.0747</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>CTR had the highest reported feature importance, followed by average position and impressions. These
+                    are model-specific importance values; they do not establish causal influence.</p>
+                <h3>Threshold-based error analysis</h3>
+                <p>At a classification threshold of 0.5, the held-out predictions comprised 8,718 correct
+                    classifications, 3,762 false positives and 2,033 false negatives. This threshold-based error summary
+                    is separate from the top-K ranking evaluation. The ranking results are the more relevant evidence
+                    for a review-queue use case.</p>
+                <div class="callout"><strong>Interpretation:</strong> The model improves the concentration of positive
+                    proxy cases near the top of the list. However, ROC-AUC of 0.5501 is weak overall discrimination, and
+                    Recall@100 is only 0.0117. The evidence supports a limited prioritization experiment, not a claim of
+                    a broadly reliable predictor.</div>
+            </section>
+
+            <section id="limitations">
+                <div class="eyebrow">05 · Limitations</div>
+                <h2>What this study cannot establish</h2>
+                <ul>
+                    <li><strong>Proxy outcome:</strong> the label measures a defined pattern in clicks and impressions,
+                        not content quality, usefulness, or user satisfaction.</li>
+                    <li><strong>Observational data:</strong> the study cannot establish that editing a page causes
+                        search performance to improve.</li>
+                    <li><strong>Modest discrimination:</strong> ROC-AUC is 0.5501, only modestly above chance.</li>
+                    <li><strong>Low top-K recall:</strong> even though precision improves, the top 100 captures only
+                        1.17% of positive cases in the held-out set.</li>
+                    <li><strong>Limited validation scope:</strong> only seven clients are in the held-out group, and
+                        there is no separate future-month evaluation.</li>
+                    <li><strong>Feature scope:</strong> the implemented model uses five search-performance features and
+                        does not include content age, editorial metadata, or a direct freshness measure.</li>
+                    <li><strong>Unobserved context:</strong> search intent, competition, seasonality, content accuracy
+                        and business priorities are not fully represented.</li>
+                </ul>
+                <p>Results should be described as observed and directional. They do not prove Google's algorithm,
+                    establish causal refresh impact, or guarantee future performance. A high score is a reason to
+                    investigate, not an instruction to rewrite or remove a page.</p>
+            </section>
+
+            <section id="recommendations">
+                <div class="eyebrow">06 · Ranked recommendations</div>
+                <h2>Editorial review playbook</h2>
+                <p>The model score can be used to order a human review queue. The executed notebook assigns the highest
+                    10% of model scores to high-priority review, the next 20% to standard review, and the remainder to
+                    monitoring. Reason codes add a simple explanation based on visibility and CTR.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Priority / reason</th>
+                            <th>Suggested human action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="tag">High priority</span> Top score decile</td>
+                            <td>Review performance history, intent match, accuracy and current relevance first.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag">Standard</span> Next score band</td>
+                            <td>Inspect title, description and content alignment where visibility is strong but CTR is
+                                relatively weak.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag">Monitor</span> Remaining scores</td>
+                            <td>Continue monitoring; avoid acting on weak or noisy evidence alone.</td>
+                        </tr>
+                        <tr>
+                            <td>HIGH_VISIBILITY_LOW_CTR</td>
+                            <td>Check whether the search snippet and page content meet the likely search intent.</td>
+                        </tr>
+                        <tr>
+                            <td>HIGH_VISIBILITY</td>
+                            <td>Review the page's performance and protect useful content from unnecessary changes.</td>
+                        </tr>
+                        <tr>
+                            <td>LOW_CTR_LOW_VISIBILITY</td>
+                            <td>Investigate only when editorial context justifies the effort.</td>
+                        </tr>
+                        <tr>
+                            <td>LIMITED_SEARCH_SIGNAL</td>
+                            <td>Monitor rather than overreact to limited evidence.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="muted small">The notebook's exported top-100 queue is generated for held-out clients only.
+                    Individual page identifiers and page-level rows are intentionally not published here. A production
+                    workflow would require a separately trained/refitted model and a current scoring cohort before
+                    generating an operational queue.</p>
+            </section>
+
+            <section id="reproducibility">
+                <div class="eyebrow">07 · Reproducibility</div>
+                <h2>Code and implementation</h2>
+                <p>The analysis was implemented in Python using DuckDB, pandas, NumPy, scikit-learn and Matplotlib in
+                    Google Colab. The notebook contains the warehouse query, feature construction, grouped split,
+                    baseline, Random Forest training, evaluation and aggregate artifact exports.</p>
+                <ul>
+                    <li><a href="https://github.com/VertualDart/flyrank-ml-internship">Project repository on GitHub</a>
+                        — assignment notebooks and capstone implementation.</li>
+                    <li><a href="https://huggingface.co/datasets/FlyRank/internship-warehouse">FlyRank internship
+                            warehouse on Hugging Face</a> — gated pseudonymized data release; access is subject to its
+                        permissions.</li>
+                </ul>
+                <p class="muted small">Reproduction requires authorized access to the warehouse and a Hugging Face read
+                    token. Credentials must be stored in the notebook environment's secret manager and must never be
+                    committed to the repository.</p>
+            </section>
+
+            <section id="Conclusion">
+                <div class="eyebrow">08 · Conclusion</div>
+                <h2>Conclusion</h2>
+                <p> This study demonstrates that a Random Forest ranking model can improve the prioritization of potentially
+                    declining content pages compared with a transparent rule-based baseline. </p>
+            
+                <p> The Random Forest achieved Precision@50 of 0.54, compared with 0.20 for the baseline, on the same held-out
+                    client evaluation set. It also improved Precision@20 from 0.30 to 0.65 and Precision@100 from 0.13 to 0.40. </p>
+            
+                <p>
+                    However, the model's overall discrimination remains modest, and its results should be interpreted as directional
+                    evidence rather than reliable predictions of future performance.
+                </p>
+            
+                <p>
+                    The practical value of this system is to help editorial teams allocate limited review time more effectively. It
+                    provides a ranked starting point for investigation while keeping final content decisions under human control.
+                </p>
+            </section>
+
+            <section id="credit">
+                <div class="eyebrow">09 · Acknowledgments & data credit</div>
+                <h2>Data acknowledgment</h2>
+                <p>This project was completed as part of the FlyRank Machine Learning Internship and uses the
+                    pseudonymized warehouse release provided for the internship.</p>
+                <p><strong>Built on the <a href="https://flyrank.ai">FlyRank ML Internship dataset</a>.</strong></p>
+                <p class="muted small">All findings are the result of this independent analysis and should not be
+                    interpreted as official claims about Google's search systems or as endorsement by FlyRank.</p>
+            </section>
+        </div>
+    </main>
+    <footer>Search Intelligence Capstone · Decision support for human editorial review</footer>
+</body>
+
+</html>
